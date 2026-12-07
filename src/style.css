@@ -1,0 +1,60 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101018;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 600px;
+  margin: auto;
+  padding: 24px;
+}
+
+header {
+  margin-bottom: 30px;
+}
+
+header h1 {
+  color: #a78bfa;
+  font-size: 32px;
+}
+
+.balance {
+  background: #242238;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 25px;
+}
+
+.balance h2 {
+  font-size: 32px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  background: #7c3aed;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px;
+  margin: 4px;
+  font-size: 15px;
+}
+
+main {
+  background: #1c1b2b;
+  padding: 20px;
+  margin-top: 24px;
+  border-radius: 18px;
+}
