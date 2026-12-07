@@ -1,19 +1,45 @@
 
 import { useState } from 'react';
 
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp: {
+        ready: () => void;
+        expand: () => void;
+        initDataUnsafe?: {
+          user?: {
+            first_name?: string;
+            username?: string;
+          };
+        };
+      };
+    };
+  }
+}
+
 export default function App() {
+  const telegram = window.Telegram?.WebApp;
+  const user = telegram?.initDataUnsafe?.user;
+
   const [points, setPoints] = useState(1000);
   const [page, setPage] = useState('Главная');
+
+  telegram?.ready();
+  telegram?.expand();
+
+  const name = user?.first_name || 'Игрок';
 
   return (
     <div className="app">
       <header>
         <h1>⚡ UpZone</h1>
+        <p>Привет, {name}! 👋</p>
         <p>Твоя игровая зона</p>
       </header>
 
       <div className="balance">
-        <span>Твой баланс</span>
+        <span>Твой виртуальный баланс</span>
         <h2>⭐ {points}</h2>
       </div>
 
@@ -29,7 +55,7 @@ export default function App() {
         <h2>{page}</h2>
 
         {page === 'Главная' && (
-          <p>Добро пожаловать в UpZone!</p>
+          <p>Добро пожаловать в UpZone, {name}!</p>
         )}
 
         {page === 'Игры' && (
@@ -48,7 +74,11 @@ export default function App() {
         )}
 
         {page === 'Профиль' && (
-          <p>Твой профиль UpZone</p>
+          <div>
+            <p>👤 Имя: {name}</p>
+            <p>Username: @{user?.username || 'не указан'}</p>
+            <p>⭐ Баланс: {points}</p>
+          </div>
         )}
       </main>
     </div>
