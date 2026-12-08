@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 declare global {
   interface Window {
@@ -20,9 +20,19 @@ declare global {
 
 const prizes = [10, 25, 50, 100, 150, 200];
 
+const dailyRewards = [
+  { type: 'points', amount: 5, name: '5 ⭐' },
+  { type: 'points', amount: 10, name: '10 ⭐' },
+  { type: 'points', amount: 15, name: '15 ⭐' },
+  { type: 'item', amount: 0, name: 'Фиолетовый кристалл 💎' },
+  { type: 'points', amount: 5, name: '5 ⭐' },
+];
+
 export default function App() {
   const telegram = window.Telegram?.WebApp;
   const user = telegram?.initDataUnsafe?.user;
+
+  const today = new Date().toLocaleDateString('en-CA');
 
   const [points, setPoints] = useState(1000);
   const [page, setPage] = useState('Главная');
@@ -30,10 +40,19 @@ export default function App() {
   const [spinning, setSpinning] = useState(false);
   const [message, setMessage] = useState('');
 
+  const [dailyOpened, setDailyOpened] = useState(
+    () => localStorage.getItem('upzone_daily_date') === today
+  );
+  const [dailyMessage, setDailyMessage] = useState('');
+
+  const [collection, setCollection] = useState<string[]>([]);
+
   useEffect(() => {
     telegram?.ready();
     telegram?.expand();
-  }, [telegram]);
+  }, []);
+
+  const name = user?.first_name || 'Игрок';
 
   function spinWheel() {
     if (spinning) return;
@@ -42,18 +61,32 @@ export default function App() {
     setMessage('');
 
     const prize = prizes[Math.floor(Math.random() * prizes.length)];
-    const extraRotation = 1800 + Math.floor(Math.random() * 360);
 
-    setRotation(old => old + extraRotation);
+    setRotation(old => old + 1800 + Math.floor(Math.random() * 360));
 
     setTimeout(() => {
       setPoints(old => old + prize);
-      setMessage(`Поздравляем! Ты получил ${prize} ⭐`);
+      setMessage(`Ты получил ${prize} ⭐`);
       setSpinning(false);
     }, 3500);
   }
 
-  const name = user?.first_name || 'Игрок';
+  function openDailyCase() {
+    if (dailyOpened) return;
+
+    const reward =
+      dailyRewards[Math.floor(Math.random() * dailyRewards.length)];
+
+    if (reward.type === 'points') {
+      setPoints(old => old + reward.amount);
+    } else {
+      setCollection(old => [...old, reward.name]);
+    }
+
+    localStorage.setItem('upzone_daily_date', today);
+    setDailyOpened(true);
+    setDailyMessage(`Твоя награда: ${reward.name}`);
+  }
 
   return (
     <div className="app">
@@ -68,7 +101,7 @@ export default function App() {
       </div>
 
       <nav>
-        {['Главная', 'Игры', 'Подарки', 'Профиль'].map(item => (
+        {['Главная', 'Игры', 'Кейсы', 'Подарки', 'Профиль'].map(item => (
           <button key={item} onClick={() => setPage(item)}>
             {item}
           </button>
@@ -78,15 +111,15 @@ export default function App() {
       <main>
         {page === 'Главная' && (
           <>
-            <h2>Добро пожаловать!</h2>
-            <p>Играй, выполняй задания и собирай награды.</p>
+            <h2>Добро пожаловать в UpZone!</h2>
+            <p>Играй, открывай кейсы и собирай коллекцию.</p>
           </>
         )}
 
         {page === 'Игры' && (
           <>
             <h2>🎡 Колесо удачи</h2>
-            <p>Испытай удачу и получи виртуальные очки!</p>
+            <p>Получи случайную виртуальную награду!</p>
 
             <div className="wheel-pointer">▼</div>
 
@@ -115,16 +148,60 @@ export default function App() {
             </button>
 
             <h3>{message}</h3>
+            <p>Бесплатная игра с виртуальными очками.</p>
+          </>
+        )}
 
-            <p>Награды: 10, 25, 50, 100, 150 или 200 ⭐</p>
-            <p>Вращения бесплатные. Очки виртуальные.</p>
+        {page === 'Кейсы' && (
+          <>
+            <h2>🎁 Кейсы UpZone</h2>
+
+            <section className="case-card">
+              <div className="case-icon">🎁</div>
+              <h3>Ежедневный кейс</h3>
+              <p>Один бесплатный кейс каждый день.</p>
+              <p>Внутри: небольшие награды ⭐ и коллекционные предметы 💎</p>
+
+              <button
+                disabled={dailyOpened}
+                onClick={openDailyCase}
+              >
+                {dailyOpened ? 'Уже открыт сегодня' : 'Открыть кейс'}
+              </button>
+
+              <p className="case-result">{dailyMessage}</p>
+            </section>
+
+            <section className="case-card referral-card">
+              <div className="case-icon">💎</div>
+              <h3>Реферальный кейс</h3>
+              <p>Пригласи 5 друзей и получи особый кейс.</p>
+
+              <div className="progress">
+                <div className="progress-fill" style={{ width: '0%' }} />
+              </div>
+
+              <p>Приглашено: 0 из 5</p>
+              <button disabled>
+                Пока недоступен
+              </button>
+              <p className="case-result">
+                Проверку приглашений подключим позже.
+              </p>
+            </section>
           </>
         )}
 
         {page === 'Подарки' && (
           <>
-            <h2>🎁 Подарки</h2>
-            <p>Здесь появятся твои виртуальные подарки.</p>
+            <h2>🎁 Моя коллекция</h2>
+            {collection.length === 0 ? (
+              <p>Пока подарков нет. Попробуй открыть ежедневный кейс!</p>
+            ) : (
+              collection.map((item, index) => (
+                <p key={index}>💎 {item}</p>
+              ))
+            )}
           </>
         )}
 
