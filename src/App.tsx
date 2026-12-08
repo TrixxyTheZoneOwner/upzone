@@ -11,6 +11,7 @@ declare global {
           user?: {
             first_name?: string;
             username?: string;
+            id?: number;
           };
         };
       };
@@ -28,29 +29,66 @@ const dailyRewards = [
   { type: 'points', amount: 5, name: '5 ⭐' },
 ];
 
+function loadData(key: string, fallback: any) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   const telegram = window.Telegram?.WebApp;
   const user = telegram?.initDataUnsafe?.user;
 
+  const userKey = user?.id ? String(user.id) : 'guest';
+  const storageKey = `upzone_${userKey}`;
+
   const today = new Date().toLocaleDateString('en-CA');
 
-  const [points, setPoints] = useState(1000);
+  const [points, setPoints] = useState<number>(
+    () => loadData(`${storageKey}_points`, 1000)
+  );
+
+  const [collection, setCollection] = useState<string[]>(
+    () => loadData(`${storageKey}_collection`, [])
+  );
+
+  const [dailyOpened, setDailyOpened] = useState(
+    () => loadData(`${storageKey}_daily`, '') === today
+  );
+
   const [page, setPage] = useState('Главная');
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [message, setMessage] = useState('');
-
-  const [dailyOpened, setDailyOpened] = useState(
-    () => localStorage.getItem('upzone_daily_date') === today
-  );
   const [dailyMessage, setDailyMessage] = useState('');
-
-  const [collection, setCollection] = useState<string[]>([]);
 
   useEffect(() => {
     telegram?.ready();
     telegram?.expand();
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem(`${storageKey}_points`, JSON.stringify(points));
+  }, [points, storageKey]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      `${storageKey}_collection`,
+      JSON.stringify(collection)
+    );
+  }, [collection, storageKey]);
+
+  useEffect(() => {
+    if (dailyOpened) {
+      localStorage.setItem(
+        `${storageKey}_daily`,
+        JSON.stringify(today)
+      );
+    }
+  }, [dailyOpened, storageKey, today]);
 
   const name = user?.first_name || 'Игрок';
 
@@ -83,7 +121,6 @@ export default function App() {
       setCollection(old => [...old, reward.name]);
     }
 
-    localStorage.setItem('upzone_daily_date', today);
     setDailyOpened(true);
     setDailyMessage(`Твоя награда: ${reward.name}`);
   }
@@ -162,10 +199,7 @@ export default function App() {
               <p>Один бесплатный кейс каждый день.</p>
               <p>Внутри: небольшие награды ⭐ и коллекционные предметы 💎</p>
 
-              <button
-                disabled={dailyOpened}
-                onClick={openDailyCase}
-              >
+              <button disabled={dailyOpened} onClick={openDailyCase}>
                 {dailyOpened ? 'Уже открыт сегодня' : 'Открыть кейс'}
               </button>
 
@@ -182,9 +216,8 @@ export default function App() {
               </div>
 
               <p>Приглашено: 0 из 5</p>
-              <button disabled>
-                Пока недоступен
-              </button>
+              <button disabled>Пока недоступен</button>
+
               <p className="case-result">
                 Проверку приглашений подключим позже.
               </p>
