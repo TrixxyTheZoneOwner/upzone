@@ -3,69 +3,31 @@
   box-sizing: border-box;
 }
 
+:root {
+  font-family: Arial, sans-serif;
+  color: #ffffff;
+  background: #0c0b14;
+  font-synthesis: none;
+}
+
+html {
+  min-height: 100%;
+  background: #0c0b14;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: #0c0b14;
-  color: #fff;
-  font-family: Arial, sans-serif;
-}
-
-.app {
-  max-width: 600px;
-  min-height: 100vh;
-  margin: auto;
-  padding: 24px 18px;
-  background: linear-gradient(160deg, #19132d, #0c0b14 55%);
-}
-
-header {
-  margin-bottom: 28px;
-}
-
-header h1 {
-  font-size: 34px;
-  color: #b58aff;
-  margin-bottom: 8px;
-  text-shadow: 0 0 20px #853dff;
-}
-
-header p {
-  color: #aaa4bd;
-}
-
-.balance {
-  background: linear-gradient(120deg, #5824a5, #28134f);
-  border: 1px solid #9860ff;
-  border-radius: 22px;
-  padding: 22px;
-  margin-bottom: 25px;
-  box-shadow: 0 0 25px #762bba33;
-}
-
-.balance span {
-  color: #ded0ff;
-}
-
-.balance h2 {
-  font-size: 34px;
-  margin: 12px 0 0;
-}
-
-nav {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+  background:
+    radial-gradient(ellipse at top, #29154b 0%, transparent 48%),
+    #0c0b14;
+  color: white;
 }
 
 button {
-  background: #31204f;
-  color: white;
-  border: 1px solid #7042a8;
-  border-radius: 13px;
-  padding: 13px 8px;
-  font-size: 13px;
+  font-family: inherit;
   cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
 }
 
 button:active {
@@ -73,21 +35,145 @@ button:active {
 }
 
 button:disabled {
+  cursor: not-allowed;
   opacity: 0.5;
 }
 
+/* Основное приложение */
+
+.app {
+  width: 100%;
+  max-width: 600px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 18px 40px;
+  background: linear-gradient(160deg, #19132d, #0c0b14 65%);
+}
+
+/* Верхняя часть */
+
+header {
+  margin-bottom: 25px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  color: #c19aff;
+  text-shadow: 0 0 20px #853dff;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin: 8px 0;
+  color: #aaa4bd;
+  font-size: 15px;
+}
+
+/* Баланс */
+
+.balance {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, #5824a5, #28134f);
+  border: 1px solid #9860ff;
+  border-radius: 22px;
+  padding: 23px;
+  margin-bottom: 25px;
+  box-shadow: 0 0 25px #762bba33;
+}
+
+.balance::after {
+  content: "⭐";
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  font-size: 55px;
+  opacity: 0.18;
+}
+
+.balance span {
+  color: #ded0ff;
+  font-size: 14px;
+}
+
+.balance h2 {
+  margin: 12px 0 0;
+  font-size: 36px;
+  color: white;
+}
+
+/* Навигация */
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+nav button {
+  min-width: 0;
+  padding: 12px 3px;
+  background: #241a37;
+  color: #d7c6f5;
+  border: 1px solid #493267;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+nav button:hover {
+  background: #59318a;
+  box-shadow: 0 0 12px #873cff55;
+}
+
+/* Основная область */
+
 main {
-  background: #191526;
+  background: linear-gradient(145deg, #1d192c, #15111f);
   border: 1px solid #35264e;
   padding: 22px 15px;
   margin-top: 24px;
   border-radius: 22px;
   text-align: center;
+  min-height: 260px;
 }
 
 main h2 {
   color: #c6a5ff;
+  font-size: 23px;
+  margin-top: 5px;
 }
+
+main h3 {
+  color: #ffd76a;
+}
+
+main p {
+  color: #c4bdd5;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* Общие кнопки */
+
+main button {
+  background: linear-gradient(100deg, #873cff, #bd58ff);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 15px 22px;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 0 18px #873cff66;
+}
+
+main button:hover:not(:disabled) {
+  box-shadow: 0 0 25px #a855f7aa;
+}
+
+/* Колесо удачи */
 
 .wheel {
   width: 220px;
@@ -130,20 +216,94 @@ main h2 {
   z-index: 2;
 }
 
-main button {
+/* Карточки кейсов */
+
+.case-card {
+  background: linear-gradient(145deg, #292044, #191426);
+  border: 1px solid #7042a8;
+  border-radius: 20px;
+  padding: 20px 14px;
+  margin: 18px 0;
+  box-shadow: 0 0 20px #873cff22;
+}
+
+.case-icon {
+  font-size: 55px;
+  margin: 10px;
+  filter: drop-shadow(0 0 12px #a855f7);
+}
+
+.case-card h3 {
+  color: #c6a5ff;
+  font-size: 21px;
+}
+
+.case-card p {
+  color: #c4bdd5;
+}
+
+.case-card button {
+  width: 100%;
+  margin: 12px 0;
   background: linear-gradient(100deg, #873cff, #bd58ff);
   border: none;
-  padding: 15px 25px;
-  font-size: 15px;
+}
+
+.case-card button:disabled {
+  background: #403650;
+  box-shadow: none;
+}
+
+.case-result {
+  color: #ffd76a !important;
   font-weight: bold;
-  box-shadow: 0 0 18px #873cff66;
 }
 
-main p {
-  color: #c4bdd5;
-  line-height: 1.6;
+/* Прогресс приглашений */
+
+.progress {
+  height: 10px;
+  background: #100d19;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 18px 0 8px;
 }
 
-main h3 {
-  color: #ffd76a;
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #873cff, #d18aff);
+  border-radius: 20px;
+}
+
+/* Реферальный кейс */
+
+.referral-card {
+  border-color: #9c70d5;
+  background: linear-gradient(145deg, #302442, #191426);
+}
+
+/* Мобильная версия */
+
+@media (max-width: 380px) {
+  .app {
+    padding: 18px 12px 30px;
+  }
+
+  nav {
+    gap: 4px;
+  }
+
+  nav button {
+    font-size: 10px;
+    padding: 11px 2px;
+  }
+
+  .wheel {
+    width: 200px;
+    height: 200px;
+  }
+
+  main {
+    padding: 18px 12px;
+  }
 }
